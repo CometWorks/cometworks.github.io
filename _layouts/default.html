@@ -20,6 +20,7 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Overview</a>
+      <a href="{{ '/cluster/' | relative_url }}"{% if page.url == '/cluster/' %} aria-current="page"{% endif %}>Cluster</a>
       <a href="{{ '/plugins/' | relative_url }}"{% if page.url contains '/plugins/' %} aria-current="page"{% endif %}>Plugins</a>
       <a href="https://github.com/CometWorks">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
@@ -33,7 +34,7 @@
   <main id="main" class="shell" tabindex="-1">{{ content }}</main>
   <footer class="site-footer shell">
     <div><strong>CometWorks</strong><p>Open source. Built for Space Engineers.</p></div>
-    <nav aria-label="Footer navigation"><a href="{{ '/plugins/' | relative_url }}">Plugin catalogue</a><a href="https://github.com/CometWorks">GitHub <span aria-hidden="true">↗</span></a><a href="https://github.com/CometWorks/cometworks.github.io">Website source <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Footer navigation"><a href="{{ '/cluster/' | relative_url }}">Clustering</a><a href="{{ '/plugins/' | relative_url }}">Plugin catalogue</a><a href="https://github.com/CometWorks">GitHub <span aria-hidden="true">↗</span></a><a href="https://github.com/CometWorks/cometworks.github.io">Website source <span aria-hidden="true">↗</span></a></nav>
   </footer>
 </body>
 </html>

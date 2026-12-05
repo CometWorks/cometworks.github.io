@@ -1,0 +1,164 @@
+---
+layout: default
+title: Clustering
+description: Run one Space Engineers world across many dedicated servers. What the CometWorks cluster does for players and server admins, and how it works.
+permalink: /cluster/
+---
+<header class="page-heading">
+  <span class="category">CLUSTERING · BETA</span>
+  <h1>One world, many servers</h1>
+  <p>The CometWorks cluster runs a single Space Engineers world on several dedicated servers at once. Players join one server and play in one shared world. Behind it, the cluster spreads the busy parts of that world over as many server processes and machines as it needs.</p>
+  <ul class="fact-row" aria-label="Key facts">
+    <li>Stock dedicated server under Magnetar</li>
+    <li>Vanilla game client</li>
+    <li>Managed with Quasar</li>
+    <li>Linux · .NET 10</li>
+  </ul>
+</header>
+
+<section class="section" aria-labelledby="audience-title">
+  <div class="section-heading"><h2 id="audience-title">What it does</h2></div>
+  <div class="audience-grid">
+    <article class="product-card">
+      <span class="category">FOR PLAYERS</span>
+      <h3>It feels like one server</h3>
+      <ul class="feature-list">
+        <li><strong>Join as usual.</strong> The cluster is one entry in the server browser. You play with the normal game client; no plugin or mod to install.</li>
+        <li><strong>No borders.</strong> There are no sectors, gates or loading screens. When you head toward someone hosted on another server, the cluster puts you both on the same server before you can see each other.</li>
+        <li><strong>Same gameplay up close.</strong> Everything within sync range runs on one server, so combat, collisions, docking, welding and grinding behave exactly as on a single server.</li>
+        <li><strong>Shared across the world.</strong> Chat, factions, reputation, GPS, the economy, antenna markers and IGC messages between programmable blocks work cluster-wide.</li>
+        <li><strong>Better sim speed.</strong> A busy base on one side of the world no longer slows down a fleet on the other side: they can run on different CPUs or machines.</li>
+      </ul>
+    </article>
+    <article class="product-card">
+      <span class="category">FOR SERVER ADMINS</span>
+      <h3>Scale out, manage it as one</h3>
+      <ul class="feature-list">
+        <li><strong>Guided setup.</strong> Quasar installs the dedicated server and Magnetar, stages a verified cluster release and plugins, prepares the world and credentials, and deploys to your host machines.</li>
+        <li><strong>Bring your world.</strong> Convert an existing standalone server into a cluster, or a cluster back into a standalone world. The source and its backups stay untouched.</li>
+        <li><strong>Hands-off operation.</strong> Load balancing, crash recovery, hot spares and scheduled node rotation run automatically.</li>
+        <li><strong>See inside.</strong> A live map shows players, nodes and partitions, with sim speed, CPU and RAM per node, analytics history and a crash recovery readiness check.</li>
+        <li><strong>One player list.</strong> Kick, ban, whitelists and player history cover the whole cluster. Players waiting for access can wait in a lobby station.</li>
+        <li><strong>Controlled updates.</strong> Mods and plugins are pinned. Quasar notices new versions, and you stage and apply them in a maintenance window with an automatic backup.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="how-title">
+  <div class="section-heading"><h2 id="how-title">How it works</h2></div>
+  <figure class="cluster-diagram" aria-labelledby="diagram-caption">
+    <div class="tier">
+      <div class="node-box players"><strong>Players</strong><span>Steam game clients</span></div>
+    </div>
+    <div class="link" aria-hidden="true"><span>one server address</span></div>
+    <div class="tier">
+      <div class="node-box gateway"><strong>Cluster Gateway</strong><span>Entry point · routes each player · Cluster Registry</span></div>
+    </div>
+    <div class="link" aria-hidden="true"><span>Direct Transport</span></div>
+    <div class="tier nodes">
+      <div class="node-box"><strong>Node 1</strong><span>Partitions A, B</span></div>
+      <div class="node-box"><strong>Node 2</strong><span>Partition C</span></div>
+      <div class="node-box"><strong>Node 3</strong><span>Partitions D, E</span></div>
+      <div class="node-box authority"><strong>World Authority</strong><span>Global state</span></div>
+    </div>
+    <div class="control-plane"><strong>Quasar</strong> sets up, starts, monitors and updates every process. It is optional at runtime: the cluster keeps running and saving if Quasar is down.</div>
+    <figcaption id="diagram-caption">Players connect to the Gateway. It forwards each player's traffic to the node that simulates them. Nodes hand partitions to each other, and the World Authority keeps global state in sync.</figcaption>
+  </figure>
+
+  <div class="concept-grid">
+    <article class="concept">
+      <h3>Cluster Gateway</h3>
+      <p>The public entry point. It accepts Steam connections, checks each player's ticket and access, and forwards their traffic to the node that currently simulates their character. Moving a player to another node switches that route; the player does not reconnect. The Gateway also runs the Cluster Registry, which records who owns what and where every save is.</p>
+    </article>
+    <article class="concept">
+      <h3>Nodes</h3>
+      <p>Unmodified Space Engineers dedicated servers, launched by <a href="https://github.com/CometWorks/magnetar">Magnetar</a> with the cluster plugin. Each node simulates part of the world. Inside a node, physics and game logic run exactly as on a normal server.</p>
+    </article>
+    <article class="concept">
+      <h3>Partitions</h3>
+      <p>The world is split into partitions: groups of grids, characters and floating objects that are close together. Anything within sync distance (3&nbsp;km by default) of each other is kept on the same node. Partitions merge when they approach and split when they separate.</p>
+    </article>
+    <article class="concept">
+      <h3>Handover</h3>
+      <p>A handover moves a partition to another node. Its contents freeze for a moment, are captured, loaded on the target node and checked, and then the players in it are switched over. If a transfer would lose data, it is refused and the partition keeps running where it is.</p>
+    </article>
+    <article class="concept">
+      <h3>World Authority</h3>
+      <p>One node owns no partitions and keeps everything global: identities, factions, GPS, chat, the economy, the clock, day and night, weather, and spawners such as cargo ships, encounters and meteors. It also links antennas across nodes. A warm standby can take over with a short pause.</p>
+    </article>
+    <article class="concept">
+      <h3>Planets and asteroids</h3>
+      <p>Each node loads the voxel maps its partitions are near, like a normal server. Drilling and explosions apply at once on the node where they happen and are shared with the other nodes through a journal kept by the World Authority.</p>
+    </article>
+  </div>
+</section>
+
+<div class="two-col">
+  <section class="section" aria-labelledby="journey-title">
+    <div class="section-heading"><h2 id="journey-title">A player's session</h2></div>
+    <ol class="steps">
+      <li><strong>Connect.</strong> You join the cluster from the server browser. The Gateway checks your Steam ticket, bans and whitelist.</li>
+      <li><strong>Spawn.</strong> The Gateway routes you to the node that holds your character, or to the lobby station while you wait for access.</li>
+      <li><strong>Travel.</strong> Your character or ship is in a partition, and that partition goes with you. Programmable block scripts keep their saved state when a grid moves between nodes.</li>
+      <li><strong>Meet.</strong> When you approach a base on another node, the cluster brings both partitions onto one node before you are within sync range. It moves the cheaper side, often your ship. You may notice a brief hitch.</li>
+      <li><strong>Leave.</strong> When you fly apart, the partitions split again and the cluster balances them across nodes in the background.</li>
+    </ol>
+  </section>
+  <section class="section" aria-labelledby="saves-title">
+    <div class="section-heading"><h2 id="saves-title">Saves and recovery</h2></div>
+    <dl class="platform-list detail-list">
+      <div><dt>Saving</dt><dd>Each partition is saved on its own schedule, and the Registry catalogues every save. The World Authority saves global state separately.</dd></div>
+      <div><dt>Node crash</dt><dd>Its partitions are loaded on other nodes from their latest saves. Players on that node are disconnected and can rejoin straight away; everyone else keeps playing.</dd></div>
+      <div><dt>Idle areas</dt><dd>Partitions with nobody nearby are unloaded and come back when a player approaches, so the cluster spends CPU only where people play.</dd></div>
+      <div><dt>Backups</dt><dd>Quasar backs up the whole cluster before updates, can restore a backup, and reports whether a complete recovery point exists.</dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="section" aria-labelledby="deploy-title">
+  <div class="section-heading"><h2 id="deploy-title">Deployment</h2></div>
+  <p class="section-lead">The default way to deploy a cluster is through <a href="https://github.com/CometWorks/quasar">Quasar</a>. Its guided setup provisions every host machine, so you do not install the dedicated server, Magnetar or the cluster plugins by hand.</p>
+  <div class="two-col">
+    <ol class="steps">
+      <li><strong>Install Quasar</strong> on a Linux machine with the <a href="https://github.com/CometWorks/quasar/blob/main/Docs/QuickStart.md">Quick Start</a>.</li>
+      <li><strong>Start a cluster.</strong> On the Dashboard, choose <strong>New server → Cluster</strong>, then <strong>Create and deploy</strong>.</li>
+      <li><strong>Enroll host machines.</strong> The machine running Quasar is available straight away. Add more with a one-time command, over SSH, or with a manual package. Each one runs a small Host executor service that Quasar controls and keeps updated.</li>
+      <li><strong>Configure.</strong> Pick the world, a cluster configuration profile (mods, plugins, session settings), the host for the Gateway and World Authority, the public server port, the number of nodes on each host and the number of hot spares.</li>
+      <li><strong>Provision.</strong> Quasar installs the dedicated server and Magnetar, stages a verified cluster release with Direct Transport and your plugins, converts a copy of the world, generates credentials and deploys everything to each host. The cluster is left stopped.</li>
+      <li><strong>Start.</strong> Press <strong>Start</strong> in the cluster controls. From then on, Start, Stop, Save world and updates are one click for the whole cluster.</li>
+    </ol>
+    <dl class="platform-list detail-list">
+      <div><dt>Host machines</dt><dd>Linux x64. One machine is enough to start; add more to spread the load.</dd></div>
+      <div><dt>Nodes</dt><dd>At least two regular nodes in total, up to 32 per host, plus one hot spare by default.</dd></div>
+      <div><dt>Gateway host</dt><dd>One host also runs the Cluster Gateway, the Cluster Registry and the World Authority.</dd></div>
+      <div><dt>Network</dt><dd>Players only need the public server port. Internal cluster and management ports stay between your host machines.</dd></div>
+      <div><dt>Existing world</dt><dd>Use <strong>Convert to cluster</strong> on a standalone server in Quasar. It creates a new cluster from a copy and leaves the original server as it was.</dd></div>
+      <div><dt>Without Quasar</dt><dd>For development, testing or your own tooling, the cluster can be built and run by hand with its CLI. See <a href="https://github.com/CometWorks/cluster/blob/main/Docs/ManualDeployment.md">manual deployment</a>. A cluster installed this way can later be added to Quasar with <strong>Register existing cluster</strong>.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="limits-title">
+  <div class="section-heading"><h2 id="limits-title">Current limits</h2></div>
+  <p class="section-lead">The cluster reproduces single-server gameplay as closely as it can. These are the known differences and the parts still in development.</p>
+  <ul class="limit-list">
+    <li><strong>Weapon range.</strong> Targets beyond sync distance may be on another node, so modded weapons with a longer range are capped at it. Vanilla weapons fit within the default.</li>
+    <li><strong>One hotspot, one node.</strong> A dense cluster of grids all within sync range of each other runs on one node, with single-server capacity. The rest of the world still scales.</li>
+    <li><strong>Handover hitch.</strong> Grids being moved between nodes freeze for a fraction of a second.</li>
+    <li><strong>Mods.</strong> Mod state is kept per node. Mods that scan the whole world only see their own node unless they use the cluster's mod communication channel.</li>
+    <li><strong>Single Gateway.</strong> If the Gateway restarts, all players are disconnected and reconnect.</li>
+    <li><strong>Updates.</strong> Applying an update stops the whole cluster for a maintenance window. Rolling updates, one node at a time, are in development.</li>
+    <li><strong>Offline time.</strong> Catching up power and production for grids in unloaded areas is in development.</li>
+    <li><strong>Platform.</strong> The first release targets Linux.</li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="docs-title">
+  <div class="section-heading"><h2 id="docs-title">Documentation</h2></div>
+  <div class="product-grid">
+    <article class="product-card"><span class="category">DEPLOYMENT</span><h3>Guided setup</h3><p>Host enrollment, configuration choices, compatibility checks and what Quasar provisions on each host.</p><a class="card-link" href="https://github.com/CometWorks/quasar/blob/main/Docs/ClusterGuidedSetupPlan.md">Guided cluster setup <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">OPERATION</span><h3>Run a cluster</h3><p>The cluster page in Quasar: live map, nodes, events, maintenance, backups, partitions and the lobby station.</p><a class="card-link" href="https://github.com/CometWorks/quasar/blob/main/Docs/ClusterOverview.md">Cluster overview <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">SOURCE</span><h3>Cluster plugins</h3><p>Node and World Authority plugins, the Gateway, world tools and manual deployment for development and testing. AGPL-3.0.</p><a class="card-link" href="https://github.com/CometWorks/cluster">Cluster on GitHub <span aria-hidden="true">↗</span></a></article>
+  </div>
+</section>

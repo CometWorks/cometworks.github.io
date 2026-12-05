@@ -5,10 +5,11 @@ title: Space Engineers tools
 <header class="page-heading"><h1>Tools for Space Engineers</h1><p>Open source plugin loaders and server management for players and server owners.</p></header>
 <section class="section" aria-labelledby="solutions-title">
   <div class="section-heading"><h2 id="solutions-title">Solutions</h2></div>
-  <div class="product-grid">
+  <div class="product-grid four">
     <article class="product-card"><span class="category">CLIENT</span><h3>Pulsar</h3><p>Plugin loader for the Space Engineers game client. Install community plugins and customize your game.</p><a class="card-link" href="https://github.com/SpaceGT/Pulsar">Pulsar on GitHub <span aria-hidden="true">↗</span></a></article>
     <article class="product-card"><span class="category">DEDICATED SERVER</span><h3>Magnetar</h3><p>Server loader with CLI plugin support. Host without a UI or build custom orchestration.</p><a class="card-link" href="https://github.com/CometWorks/magnetar">Magnetar on GitHub <span aria-hidden="true">↗</span></a></article>
     <article class="product-card"><span class="category">CONTROL PLANE</span><h3>Quasar</h3><p>Supervisor control plane with a web UI to run and manage Magnetar dedicated servers.</p><a class="card-link" href="https://github.com/CometWorks/quasar">Quasar on GitHub <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">CLUSTERING</span><h3>Cluster</h3><p>Run one world across many dedicated servers. Players see one seamless server; Quasar deploys and manages it.</p><a class="card-link" href="{{ '/cluster/' | relative_url }}">How the cluster works <span aria-hidden="true">→</span></a></article>
   </div>
 </section>
 <div class="home-resources">
