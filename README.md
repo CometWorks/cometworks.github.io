@@ -58,7 +58,7 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright CHROME_PATH=/usr/bin/google-c
 ```
 
 The check covers themes before CSS, persistence, OS changes, keyboard controls,
-unavailable/corrupt storage, all six pages in both themes from 320px phones to
+unavailable/corrupt storage, all seven pages in both themes from 320px phones to
 3840px desktops (including tablet, landscape and ultrawide aspect ratios),
 200% text enlargement, mobile controls and expanded descriptions,
 real generated entry links and counts, search, compatibility, compatible-first
