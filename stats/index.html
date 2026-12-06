@@ -1,0 +1,145 @@
+---
+layout: default
+title: Plugin statistics
+description: Live usage, ratings and compatibility of Space Engineers plugins, from the Pulsar stats servers and the CometWorks plugin hubs.
+permalink: /stats/
+stats: true
+---
+{% assign s = site.data.plugins.summary %}
+<header class="page-heading">
+  <span class="category">LIVE · REFRESHED EVERY 5 MINUTES</span>
+  <h1>Plugin statistics</h1>
+  <p>How Space Engineers players use the plugins in the CometWorks catalogue: what they run, what they rate highest, and which plugins work on which platforms. Usage comes from Pulsar, and the catalogue figures come from the four plugin hubs.</p>
+  {% if s.has_stats %}{% include stats/stamp.html %}{% endif %}
+</header>
+
+{% if s.has_stats %}
+<section class="section" aria-labelledby="overview-title">
+  <h2 id="overview-title" class="sr-only">Overview</h2>
+  <dl class="kpi-row">
+    <div class="kpi"><dt>Active plugin installs</dt><dd class="kpi-value">{{ s.display.installs }}</dd><dd class="kpi-note">over the last 60 days</dd></div>
+    <div class="kpi"><dt>Plugins and mods</dt><dd class="kpi-value">{{ s.display.entries }}</dd><dd class="kpi-note">{{ s.display.plugins }} plugins, {{ s.display.mods }} mods</dd></div>
+    <div class="kpi"><dt>Authors</dt><dd class="kpi-value">{{ s.display.authors }}</dd><dd class="kpi-note">across all four hubs</dd></div>
+    <div class="kpi"><dt>Votes cast</dt><dd class="kpi-value">{{ s.display.votes }}</dd><dd class="kpi-note">since voting began</dd></div>
+    <div class="kpi"><dt>Positive votes</dt><dd class="kpi-value">{{ s.display.approval }}%</dd><dd class="kpi-note">of all votes</dd></div>
+    <div class="kpi"><dt>Rated plugins</dt><dd class="kpi-value">{{ s.display.rated }}</dd><dd class="kpi-note">with 50 or more votes</dd></div>
+  </dl>
+</section>
+
+<section class="section" aria-labelledby="usage-title">
+  <div class="section-heading"><h2 id="usage-title">Most used</h2></div>
+  <div class="chart-grid">
+    <article class="chart-card">
+      <h3>Space Engineers 1</h3>
+      <p class="chart-sub">Top 10 plugins and mods by players in the last 60 days</p>
+      {% include stats/bar-list.html rows=s.top.se1 limit=10 unit="players" label="Top Space Engineers 1 entries by players in the last 60 days" %}
+    </article>
+    {% if s.top.se2 %}
+    <article class="chart-card">
+      <h3>Space Engineers 2</h3>
+      <p class="chart-sub">Top 10 plugins by players in the last 60 days</p>
+      {% include stats/bar-list.html rows=s.top.se2 limit=10 unit="players" label="Top Space Engineers 2 plugins by players in the last 60 days" %}
+    </article>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ratings-title">
+  <div class="section-heading"><h2 id="ratings-title">Ratings and votes</h2></div>
+  <div class="chart-grid">
+    <article class="chart-card">
+      <h3>Highest rated</h3>
+      <p class="chart-sub">Out of 5 stars. Pulsar shows a rating once a plugin has 50 votes.</p>
+      <ol class="rated-list">
+      {% for r in s.best_rated %}<li><span class="rated-name">{{ r.name | escape }}</span><span class="rated-score"><span class="star" aria-hidden="true">★</span> {{ r.stars }}</span><span class="rated-meta">{{ r.approval }}% positive · {{ r.votes }} votes · {{ r.author | escape }}</span></li>{% endfor %}
+      </ol>
+    </article>
+    <article class="chart-card">
+      <h3>Most voted</h3>
+      <p class="chart-sub">Up and down votes together, since voting began</p>
+      {% include stats/bar-list.html rows=s.most_voted limit=8 unit="votes" label="Plugins with the most votes" %}
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="reach-title">
+  <div class="section-heading"><h2 id="reach-title">Reach and authors</h2></div>
+  <div class="chart-grid">
+    <article class="chart-card">
+      <h3>How many players a plugin reaches</h3>
+      <p class="chart-sub">Space Engineers 1 plugins and mods, grouped by players in the last 60 days</p>
+      {% assign dist = s.distribution.se1 %}
+      <div class="columns" style="--n:{{ dist.size }}" role="list" aria-label="Number of Space Engineers 1 entries by players in the last 60 days">
+        {% for b in dist %}<div class="col" role="listitem" tabindex="0" data-tip-value="{{ b.text }} entries" data-tip-label="reached {{ b.label }} players"><span class="col-plot"><span class="col-value">{{ b.text }}</span><span class="col-bar" style="--pct:{{ b.pct }}"></span></span><span class="col-label">{{ b.label }}</span><span class="sr-only"> entries reached {{ b.label }} players</span></div>{% endfor %}
+      </div>
+      <p class="axis-note">Players in the last 60 days</p>
+    </article>
+    <article class="chart-card">
+      <h3>Top authors</h3>
+      <p class="chart-sub">Players across all of an author's plugins, last 60 days. Co-authors each get full credit.</p>
+      {% include stats/bar-list.html rows=s.authors limit=8 unit="players" label="Authors by players across their plugins" %}
+    </article>
+  </div>
+</section>
+{% else %}
+<p class="section-lead">Usage statistics are not available in this build.</p>
+{% endif %}
+
+<section class="section" aria-labelledby="compat-title">
+  <div class="section-heading"><h2 id="compat-title">Platform support</h2><a href="{{ '/plugins/' | relative_url }}">Check a plugin in the catalogue <span aria-hidden="true">→</span></a></div>
+  <div class="chart-grid">
+    {% for c in s.compatibility %}
+    <article class="chart-card">
+      <h3>{{ c.title }}</h3>
+      <p class="chart-sub">Share of the {{ c.total }} {{ c.loader }} plugins</p>
+      <ul class="meter-list">
+      {% for r in c.rows %}<li class="meter-row"><span class="meter-name">{{ r.label }}</span><span class="meter-track" aria-hidden="true"><span class="meter-fill" style="--pct:{{ r.pct }}"></span></span><span class="meter-value">{{ r.pct }}%<span class="sr-only"> ({{ r.count }} of {{ c.total }})</span></span></li>{% endfor %}
+      </ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="catalogue-title">
+  <div class="section-heading"><h2 id="catalogue-title">Catalogue size</h2></div>
+  <article class="chart-card">
+    <h3>Entries per hub</h3>
+    <p class="chart-sub">Plugins and mods listed in each plugin hub</p>
+    <ol class="bar-list" aria-label="Plugins and mods per hub">
+    {% for h in s.hubs %}<li class="bar-row" tabindex="0" data-tip-value="{{ h.text }} entries" data-tip-label="{{ h.plugins }} plugins · {{ h.mods }} mods"><span class="bar-name"><a href="{{ '/plugins/' | append: h.key | append: '/' | relative_url }}">{{ h.title }}</a></span><span class="bar-line"><span class="bar-fill" style="--pct:{{ h.pct }}"></span><span class="bar-value">{{ h.text }}</span></span></li>{% endfor %}
+    </ol>
+  </article>
+</section>
+
+<section class="section" aria-labelledby="upload-title">
+  <div class="section-heading"><h2 id="upload-title">What Pulsar uploads</h2><a href="https://github.com/SpaceGT/Pulsar/tree/main/Shared/Stats">Pulsar's stats client <span aria-hidden="true">↗</span></a></div>
+  <p class="section-lead">Pulsar asks before it sends anything. Until you agree, it only downloads these public totals, the same way this website does. Once you agree, it identifies you by a hashed ID: the first 20 hexadecimal characters of a SHA-256 hash of your Steam ID. Your Steam ID itself is never sent.</p>
+  <div class="upload-grid">
+    <article class="chart-card upload-card">
+      <h3>When you start the game</h3>
+      <p class="chart-sub">Counts towards the players figures</p>
+      <ul><li>Your <strong>hashed ID</strong></li><li>The <strong>IDs of the plugins you have enabled</strong> from the plugin list, plus Pulsar's built-in plugins. Plugins loaded from local folders are not included.</li></ul>
+    </article>
+    <article class="chart-card upload-card">
+      <h3>When you vote</h3>
+      <p class="chart-sub">Counts towards votes and ratings</p>
+      <ul><li>Your <strong>hashed ID</strong></li><li>The <strong>plugin's ID</strong> and your <strong>vote</strong>: up, down or cleared</li><li>A <strong>voting token</strong> the server handed out earlier, which makes fake votes harder</li></ul>
+    </article>
+    <article class="chart-card upload-card">
+      <h3>When you agree or withdraw</h3>
+      <p class="chart-sub">Your choice, stored on the server</p>
+      <ul><li>Your <strong>hashed ID</strong> and whether you <strong>agreed or withdrew</strong>. Withdrawing deletes your usage records and votes from the server.</li><li>While you have agreed, Pulsar also sends your hashed ID when it downloads the totals, to fetch your own votes and a voting token.</li></ul>
+    </article>
+  </div>
+  <p class="upload-note">Nothing else goes in these requests: no Steam name, no world or server details, no hardware information. Usage records expire after 60 days, and votes are kept until you withdraw. You can withdraw in Pulsar at any time, or start the game with <code>-noStats</code> to turn statistics off completely. This website only downloads the public totals and sends nothing about its visitors.</p>
+</section>
+
+<section class="section" aria-labelledby="about-title">
+  <div class="section-heading"><h2 id="about-title">About these numbers</h2></div>
+  <dl class="platform-list detail-list about-list">
+    <div><dt>Players</dt><dd>Pulsar users who launched the game with the plugin enabled at least once in the last 60 days. Only players who agreed to Pulsar's data handling are counted, so the real numbers are higher.</dd></div>
+    <div><dt>Active plugin installs</dt><dd>The players of every plugin added together. Someone running five plugins counts five times, so this measures how much plugins are used, not how many people use them.</dd></div>
+    <div><dt>Votes and ratings</dt><dd>Votes are cast in Pulsar and never expire. A plugin gets a star rating once it has 50 votes, the same rule Pulsar uses in game.</dd></div>
+    <div><dt>Source and refresh</dt><dd>The site asks the <a href="https://github.com/sepluginloader/StatsServer">Pulsar stats servers</a> for their public totals every five minutes, anonymously, and publishes its copy as <a href="{{ '/plugins/stats.json' | relative_url }}">stats.json</a>. Magnetar and Quasar plugins have no usage statistics.</dd></div>
+  </dl>
+</section>

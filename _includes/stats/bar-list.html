@@ -1,0 +1,9 @@
+{%- comment -%}Ranked horizontal bars. rows: name or label, value text, pct; optional author/upvotes/downvotes/entries.{%- endcomment -%}
+<ol class="bar-list" aria-label="{{ include.label | escape }}">
+{%- for r in include.rows limit: include.limit %}
+<li class="bar-row" tabindex="0" data-tip-value="{{ r.text }} {{ include.unit }}" data-tip-label="{% if r.upvotes != nil %}{{ r.upvotes }} up · {{ r.downvotes }} down{% if r.players != nil and include.unit != 'players' %} · {{ r.players }} players{% endif %}{% elsif r.entries %}{{ r.entries }} entr{% if r.entries == 1 %}y{% else %}ies{% endif %} with statistics{% else %}{{ r.name | default: r.label | escape }}{% endif %}">
+<span class="bar-name"><span>{{ r.name | default: r.label | escape }}</span>{% if r.author %}<small>{{ r.author | escape }}</small>{% endif %}</span>
+<span class="bar-line"><span class="bar-fill" style="--pct:{{ r.pct }}"></span><span class="bar-value">{{ r.text }}</span></span>
+</li>
+{%- endfor %}
+</ol>

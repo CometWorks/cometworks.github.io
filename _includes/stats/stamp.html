@@ -1,0 +1,1 @@
+{% assign s = site.data.plugins.summary %}<p class="data-stamp{% if s.stale %} stale-note{% endif %}">From the <a href="https://github.com/sepluginloader/StatsServer">Pulsar stats servers</a>, updated {{ s.updated }}{% if s.stale %}. A stats server was unreachable at the last refresh, so some figures are older{% endif %}.</p>

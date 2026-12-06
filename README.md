@@ -24,6 +24,15 @@ is unreachable or asks to back off (429/503), that hub keeps the last published 
 marked as stale on its page, so the site acts as a cache and the build never fails on the
 stats servers. Magnetar and Quasar have no stats servers.
 
+### Statistics page
+
+`build_plugin_list.py` also writes a `summary` of the hubs and statistics (totals, top
+plugins, ratings, authors, reach and platform support) that the landing page and
+`/stats/` render as plain HTML bars, with no chart library and no JavaScript needed;
+`assets/stats.js` only adds hover and keyboard tooltips. Bars use the `--bar` token,
+which passes the dataviz palette checks against both theme surfaces. `/stats/` also
+explains what Pulsar uploads, taken from Pulsar's stats client and the StatsServer.
+
 To build it locally, clone the hubs into `_hubs/se1`, `_hubs/se2`, `_hubs/magnetar` and `_hubs/quasar`, then:
 
 ```sh
@@ -73,7 +82,7 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright CHROME_PATH=/usr/bin/google-c
 ```
 
 The check covers themes before CSS, persistence, OS changes, keyboard controls,
-unavailable/corrupt storage, all seven pages in both themes from 320px phones to
+unavailable/corrupt storage, all eight pages in both themes from 320px phones to
 3840px desktops (including tablet, landscape and ultrawide aspect ratios),
 200% text enlargement, mobile controls and expanded descriptions,
 real generated entry links and counts, search, compatibility, compatible-first
