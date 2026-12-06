@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /plugins/stats.json
+---
+{{ site.data.plugin_stats | jsonify }}

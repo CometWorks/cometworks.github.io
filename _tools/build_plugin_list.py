@@ -1,11 +1,14 @@
 """Writes the data of the plugin list pages from local checkouts of the plugin hubs.
 
-Usage: python3 build_plugin_list.py HUBS_DIR OUTPUT_JSON
+Usage: python3 build_plugin_list.py HUBS_DIR OUTPUT_JSON [STATS_JSON]
 
 HUBS_DIR has one checkout per hub, in a folder named after its key in HUBS.
 Hidden entries are left out, as the loaders leave them out of their plugin lists.
+STATS_JSON is the output of fetch_plugin_stats.py. Its statistics are matched to the
+entries by Id, as Pulsar matches them, and hubs without statistics get none.
 """
 
+import hashlib
 import json
 import re
 import subprocess
@@ -63,20 +66,23 @@ HUBS = {
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     hubs_dir, output = Path(sys.argv[1]), Path(sys.argv[2])
+    stats = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))["hubs"] if len(sys.argv) == 4 else {}
     data = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "hubs": [read_hub(key, hub, hubs_dir / key) for key, hub in HUBS.items()],
+        "hubs": [read_hub(key, hub, hubs_dir / key, stats.get(key)) for key, hub in HUBS.items()],
     }
+    data["fingerprint"] = fingerprint(data["hubs"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     for h in data["hubs"]:
-        print(f"{h['key']}: {len(h['plugins'])} plugins, {len(h['mods'])} mods")
+        matched = sum("players" in e for e in h["plugins"] + h["mods"])
+        print(f"{h['key']}: {len(h['plugins'])} plugins, {len(h['mods'])} mods, {matched} with statistics")
 
 
-def read_hub(key, hub, folder):
+def read_hub(key, hub, folder, stats=None):
     entries = []
     for path in sorted((folder / "Plugins").rglob("*")):
         if path.suffix.lower() != ".xml":
@@ -90,6 +96,8 @@ def read_hub(key, hub, folder):
     entries.sort(key=lambda e: e["name"].casefold())
     commit = subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"], text=True)
     envs = hub["environments"]
+    if stats:
+        add_stats(entries, stats["stats"])
     return {
         "key": key,
         "title": hub["title"],
@@ -100,7 +108,24 @@ def read_hub(key, hub, folder):
         "platforms": unique(p for _, p, _ in envs),
         "plugins": [e for e in entries if e["kind"] == "plugin"],
         "mods": [e for e in entries if e["kind"] == "mod"],
+        "stats": {k: stats[k] for k in ("server", "fetched", "stale")} if stats else None,
     }
+
+
+def fingerprint(hubs):
+    """Hash of everything the pages show except the refresh times, so the workflow can
+    skip deploying a refresh that changed nothing."""
+    content = [{**h, "stats": h["stats"] and {**h["stats"], "fetched": None}} for h in hubs]
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
+def add_stats(entries, stats):
+    """Adds players, votes and rating to each entry the stats server knows."""
+    folded = {plugin_id.casefold(): s for plugin_id, s in stats.items()}
+    for entry in entries:
+        s = stats.get(entry["id"]) or folded.get(entry["id"].casefold())
+        if s:
+            entry.update(s)
 
 
 def read_entry(hub, path, relpath):
@@ -128,6 +153,7 @@ def read_entry(hub, path, relpath):
     tooltip = text(root, "Tooltip")
     description = unindent(text(root, "Description"))
     entry = {
+        "id": id_,
         "name": text(root, "FriendlyName") or id_,
         "author": text(root, "Author"),
         "tooltip": tooltip,

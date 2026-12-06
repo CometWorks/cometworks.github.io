@@ -3,16 +3,17 @@
 <nav class="hub-nav" aria-label="Plugin hubs">
 {% for h in site.data.plugins.hubs %}<a href="{{ '/plugins/' | append: h.key | append: '/' | relative_url }}"{% if h.key == hub.key %} aria-current="page"{% endif %}>{{ h.title }}</a>{% endfor %}
 </nav>
-<header class="list-heading"><h1>{{ hub.title }} plugins</h1><p>Plugins{% if hub.mods.size > 0 %} and mods{% endif %} registered in the <a href="https://github.com/{{ hub.repo }}">{{ hub.loader }} hub</a>.</p><p class="data-stamp">Refreshed {{ site.data.plugins.generated }} <span aria-hidden="true">·</span> <a href="https://github.com/{{ hub.repo }}/commit/{{ hub.commit }}">{{ hub.commit | slice: 0, 7 }}</a></p></header>
+<header class="list-heading"><h1>{{ hub.title }} plugins</h1><p>Plugins{% if hub.mods.size > 0 %} and mods{% endif %} registered in the <a href="https://github.com/{{ hub.repo }}">{{ hub.loader }} hub</a>.</p><p class="data-stamp">Refreshed {{ site.data.plugins.generated }} <span aria-hidden="true">·</span> <a href="https://github.com/{{ hub.repo }}/commit/{{ hub.commit }}">{{ hub.commit | slice: 0, 7 }}</a></p>{% if hub.stats %}<p class="data-stamp stats-stamp{% if hub.stats.stale %} stale{% endif %}">Usage from <a href="https://github.com/sepluginloader/StatsServer">Pulsar plugin statistics</a>, updated {{ hub.stats.fetched }}{% if hub.stats.stale %} (the stats server was unreachable at the last refresh){% endif %}. Players: Pulsar users who launched the game with the entry enabled in the last 60 days. Ratings appear after 50 votes.</p>{% endif %}</header>
 <div class="plugin-list" data-loader="{{ hub.loader }}">
 <form class="plugin-filters" hidden>
   <label class="search-field">Search plugins<input type="search" name="q" placeholder="Name, author or description"></label>
   {% if hub.flavors.size > 1 %}<label>{{ hub.loader }} flavor<select name="flavor"><option value="">Any flavor</option>{% for f in hub.flavors %}<option>{{ f }}</option>{% endfor %}</select></label>{% endif %}
   <label>Platform<select name="platform"><option value="">Any platform</option>{% for p in hub.platforms %}<option>{{ p }}</option>{% endfor %}</select></label>
+  {% if hub.stats %}<label>Sort by<select name="sort"><option value="name">Name (A–Z)</option><option value="players">Most players</option><option value="rating">Best rated</option></select></label>{% endif %}
   <label class="checkbox-field"><input type="checkbox" name="hide"> Hide unavailable</label>
   <button type="reset" class="reset-filters">Reset filters</button>
 </form>
-<p class="filter-note">Listed A–Z, with compatible entries first. Unavailable entries include a reason.</p>
+<p class="filter-note">{% if hub.stats %}Compatible entries first, then by the chosen order.{% else %}Listed A–Z, with compatible entries first.{% endif %} Unavailable entries include a reason.</p>
 {% include plugin-table.html entries=hub.plugins title="Plugins" hub=hub %}
 {% if hub.mods.size > 0 %}{% include plugin-table.html entries=hub.mods title="Mods" hub=hub %}{% endif %}
 </div>

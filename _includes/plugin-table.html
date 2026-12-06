@@ -2,13 +2,14 @@
 <h2 class="table-heading">{{ include.title }} <small class="plugin-count" role="status" aria-live="polite" aria-atomic="true">{{ include.entries.size }}</small></h2>
 <table class="plugin-table">
 <caption class="sr-only">{{ include.hub.title }} {{ include.title | downcase }}</caption>
-<thead><tr><th scope="col">Name</th><th scope="col">Author</th>{% if flavors > 0 %}<th scope="col">Flavors</th>{% endif %}<th scope="col">Platforms</th><th scope="col">Links</th></tr></thead>
+<thead><tr><th scope="col">Name</th><th scope="col">Author</th>{% if flavors > 0 %}<th scope="col">Flavors</th>{% endif %}<th scope="col">Platforms</th>{% if include.hub.stats %}<th scope="col" class="usage-col">Usage</th>{% endif %}<th scope="col">Links</th></tr></thead>
 <tbody>
-{% for e in include.entries %}<tr data-envs="{{ e.environments }}"{% if e.unavailable %} class="unavailable" data-reason="{{ e.unavailable | escape }}"{% endif %}>
+{% for e in include.entries %}<tr data-envs="{{ e.environments }}"{% if e.players != nil %} data-players="{{ e.players }}" data-rating="{{ e.rating }}" data-votes="{{ e.upvotes | minus: e.downvotes }}"{% endif %}{% if e.unavailable %} class="unavailable" data-reason="{{ e.unavailable | escape }}"{% endif %}>
 <td data-label="Name"><strong>{{ e.name | escape }}</strong>{% if e.tooltip != "" %}<div class="plugin-tooltip">{{ e.tooltip | escape }}</div>{% endif %}{% if e.description != "" %}<details><summary>Description</summary><div class="plugin-description">{{ e.description | escape }}</div></details>{% endif %}<div class="plugin-reason">{{ e.unavailable | escape }}</div></td>
 <td data-label="Author">{{ e.author | escape }}</td>
 {% if flavors > 0 %}<td data-label="Flavors">{{ e.flavors | join: ", " }}</td>{% endif %}
 <td data-label="Platforms">{{ e.platforms | join: ", " }}</td>
+{% if include.hub.stats %}<td data-label="Usage">{% if e.players != nil %}{% assign stars = e.rating | times: 0.5 %}<span class="usage-players"><strong>{{ e.players }}</strong> player{% if e.players != 1 %}s{% endif %}</span><span class="usage-votes">{% if e.rating > 0 %}<span class="usage-rating" title="Rating from {{ e.upvotes | plus: e.downvotes }} votes">★ {{ stars }}</span> · {% endif %}{{ e.upvotes }} up · {{ e.downvotes }} down</span>{% else %}<span class="usage-none">No data</span>{% endif %}</td>{% endif %}
 <td data-label="Links"><div class="entry-links"><a href="{{ e.source | escape }}">{% if e.kind == "mod" %}Workshop{% else %}Source{% endif %} <span aria-hidden="true">↗</span></a><a href="{{ e.hub_entry | escape }}">Hub entry <span aria-hidden="true">↗</span></a></div></td>
 </tr>
 {% endfor %}</tbody>

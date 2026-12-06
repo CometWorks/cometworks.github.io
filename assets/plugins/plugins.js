@@ -7,8 +7,13 @@ for (const list of document.querySelectorAll(".plugin-list")) {
     tbody: table.tBodies[0],
     count: table.previousElementSibling.querySelector(".plugin-count"),
     empty: table.nextElementSibling,
-    rows: [...table.tBodies[0].rows].map((row) => ({
+    rows: [...table.tBodies[0].rows].map((row, index) => ({
       row,
+      index,
+      // Entries the stats server does not know sort after those it does.
+      players: row.dataset.players ? Number(row.dataset.players) : -1,
+      rating: row.dataset.rating ? Number(row.dataset.rating) : -1,
+      votes: row.dataset.votes ? Number(row.dataset.votes) : -Infinity,
       text: row.textContent.toLowerCase(),
       reason: row.querySelector(".plugin-reason"),
       envs: row.dataset.envs.split(" ").filter(Boolean).map((e) => {
@@ -22,6 +27,7 @@ for (const list of document.querySelectorAll(".plugin-list")) {
     const query = form.q.value.trim().toLowerCase();
     const flavor = form.flavor ? form.flavor.value : "";
     const platform = form.platform.value;
+    const order = orders[form.sort ? form.sort.value : "name"];
     for (const table of tables) {
       let shown = 0;
       const fits = [];
@@ -32,12 +38,19 @@ for (const list of document.querySelectorAll(".plugin-list")) {
         entry.reason.textContent = reason || "";
         entry.row.hidden = (query && !entry.text.includes(query)) || (form.hide.checked && !!reason);
         if (!entry.row.hidden) shown++;
-        (reason ? misfits : fits).push(entry.row);
+        (reason ? misfits : fits).push(entry);
       }
-      table.tbody.append(...fits, ...misfits);
+      table.tbody.append(...[...fits.sort(order), ...misfits.sort(order)].map((e) => e.row));
       table.empty.hidden = shown !== 0;
       table.count.textContent = shown === table.rows.length ? shown : `${shown} of ${table.rows.length}`;
     }
+  };
+
+  // The rows are rendered A-Z, so the original index is the name order and the tie-breaker.
+  const orders = {
+    name: (a, b) => a.index - b.index,
+    players: (a, b) => b.players - a.players || a.index - b.index,
+    rating: (a, b) => b.rating - a.rating || b.votes - a.votes || b.players - a.players || a.index - b.index,
   };
 
   const whyUnavailable = (envs, flavor, platform) => {
