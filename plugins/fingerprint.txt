@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /plugins/fingerprint.txt
+---
+{{ site.data.plugins.fingerprint }}

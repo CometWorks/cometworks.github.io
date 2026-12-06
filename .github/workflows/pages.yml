@@ -1,13 +1,14 @@
-# Builds the site with Jekyll and deploys it to GitHub Pages. The daily run refreshes
-# the plugin list pages from the plugin hubs. Needs Settings > Pages > Source set to
-# "GitHub Actions".
+# Builds the site with Jekyll and deploys it to GitHub Pages. The scheduled run refreshes
+# the plugin list pages from the plugin hubs and the Pulsar stats servers every five
+# minutes, and deploys only when what the pages show has changed. Needs Settings > Pages >
+# Source set to "GitHub Actions".
 name: Pages
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.changes.outputs.deploy }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
@@ -40,14 +43,33 @@ jobs:
         with:
           repository: CometWorks/quasar-hub
           path: _hubs/quasar
+      # Anonymous, like Pulsar's anonymous mode; falls back to the copy on the live site.
+      - name: Plugin statistics
+        run: python3 _tools/fetch_plugin_stats.py _data/plugin_stats.json
       - name: Plugin list data
-        run: python3 _tools/build_plugin_list.py _hubs _data/plugins.json
-      - uses: actions/configure-pages@v6
-      - uses: actions/jekyll-build-pages@v1
-      - uses: actions/upload-pages-artifact@v5
+        run: python3 _tools/build_plugin_list.py _hubs _data/plugins.json _data/plugin_stats.json
+      # A scheduled refresh deploys only when the data differs from the live site.
+      - name: Check for changes
+        id: changes
+        run: |
+          new=$(python3 -c "import json; print(json.load(open('_data/plugins.json'))['fingerprint'])")
+          live=$(curl -fsS -m 20 "https://cometworks.github.io/plugins/fingerprint.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$new" = "$live" ]; then
+            echo "Unchanged ($new), skipping deploy"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.deploy == 'true'
+        uses: actions/configure-pages@v6
+      - if: steps.changes.outputs.deploy == 'true'
+        uses: actions/jekyll-build-pages@v1
+      - if: steps.changes.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v5
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

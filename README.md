@@ -7,13 +7,28 @@ Contents of the cometworks.github.io Web page.
 The pages under `/plugins/` list the plugins and mods of the four plugin hubs:
 [PluginHub](https://github.com/StarCpt/PluginHub), [PluginHub-SE2](https://github.com/StarCpt/PluginHub-SE2),
 [magnetar-hub](https://github.com/CometWorks/magnetar-hub) and [quasar-hub](https://github.com/CometWorks/quasar-hub).
-The `Pages` workflow checks out the hubs, runs `_tools/build_plugin_list.py` to write `_data/plugins.json`,
-then builds the site with Jekyll and deploys it. It runs on every push to `main` and once a day.
+The `Pages` workflow checks out the hubs, runs `_tools/fetch_plugin_stats.py` and
+`_tools/build_plugin_list.py` to write `_data/plugin_stats.json` and `_data/plugins.json`,
+then builds the site with Jekyll and deploys it. It runs on every push to `main` and every
+five minutes. A scheduled run deploys only when the published `/plugins/fingerprint.txt`
+differs, that is when the hubs or the statistics changed.
+
+### Usage statistics
+
+The Space Engineers 1 and 2 pages show the players, votes and rating Pulsar shows in game,
+from the [Pulsar stats servers](https://github.com/sepluginloader/StatsServer)
+(`pluginstats.ferenczi.eu` and `pluginstats2.ferenczi.eu`). The fetch is anonymous, the
+same `GET /Stats` Pulsar makes in anonymous mode: no player hash is sent and only public
+counts are kept. The site publishes its copy as `/plugins/stats.json`. When a stats server
+is unreachable or asks to back off (429/503), that hub keeps the last published copy,
+marked as stale on its page, so the site acts as a cache and the build never fails on the
+stats servers. Magnetar and Quasar have no stats servers.
 
 To build it locally, clone the hubs into `_hubs/se1`, `_hubs/se2`, `_hubs/magnetar` and `_hubs/quasar`, then:
 
 ```sh
-python3 _tools/build_plugin_list.py _hubs _data/plugins.json
+python3 _tools/fetch_plugin_stats.py _data/plugin_stats.json   # optional
+python3 _tools/build_plugin_list.py _hubs _data/plugins.json _data/plugin_stats.json
 JEKYLL_GITHUB_TOKEN=$(gh auth token) docker run --rm -u $(id -u):$(id -g) -v "$PWD":/src \
   -e JEKYLL_GITHUB_TOKEN -e PAGES_REPO_NWO=CometWorks/cometworks.github.io -e HOME=/tmp \
   --entrypoint bash ghcr.io/actions/jekyll-build-pages:v1.0.13 \
@@ -62,7 +77,7 @@ unavailable/corrupt storage, all seven pages in both themes from 320px phones to
 3840px desktops (including tablet, landscape and ultrawide aspect ratios),
 200% text enlargement, mobile controls and expanded descriptions,
 real generated entry links and counts, search, compatibility, compatible-first
-ordering, hiding/resetting, descriptions, and the no-JavaScript fallback.
+ordering, usage statistics and sorting, hiding/resetting, descriptions, and the no-JavaScript fallback.
 
 Responsive sizing uses the same width-and-height-aware scale as server-list:
 normal text size on phones and shallow windows, rising to 150% on large displays.

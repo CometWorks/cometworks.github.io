@@ -128,6 +128,21 @@ const shots = process.env.SCREENSHOTS;
         }
       }
       await reset();
+      if (hub.stats) {
+        const statsRows = groups.flat().filter(e => 'players' in e).length;
+        assert.equal(await page.locator('.plugin-table tbody tr[data-players]').count(), statsRows, `${hub.key}: usage statistics rendered`);
+        for (const [sort, key] of [['players', 'players'], ['rating', 'rating']]) {
+          await page.getByRole('combobox', {name:'Sort by', exact:true}).selectOption(sort);
+          const ordered = await page.locator('.plugin-table tbody').first().evaluate((el, key) => {
+            const values = [...el.rows].filter(r => !r.classList.contains('unavailable')).map(r => r.dataset[key] ? Number(r.dataset[key]) : -1);
+            return values.every((v, i) => i === 0 || values[i - 1] >= v);
+          }, key);
+          assert.equal(ordered, true, `${hub.key}: sorted by ${sort}, compatible entries first`);
+        }
+        await reset();
+      } else {
+        assert.equal(await page.getByRole('combobox', {name:'Sort by', exact:true}).count(), 0, `${hub.key}: no sort without statistics`);
+      }
       const details = page.locator('details').first();
       if (await details.count()) {
         await details.locator('summary').click();
