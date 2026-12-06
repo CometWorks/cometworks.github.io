@@ -74,6 +74,7 @@ def main():
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "hubs": [read_hub(key, hub, hubs_dir / key, stats.get(key)) for key, hub in HUBS.items()],
     }
+    data["summary"] = summarize(data["hubs"])
     data["fingerprint"] = fingerprint(data["hubs"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -110,6 +111,96 @@ def read_hub(key, hub, folder, stats=None):
         "mods": [e for e in entries if e["kind"] == "mod"],
         "stats": {k: stats[k] for k in ("server", "fetched", "stale")} if stats else None,
     }
+
+
+FLAVOR_NOTES = {"Legacy": ".NET Framework", "Interim": ".NET 10", "Modern": ".NET 10"}
+PLAYER_BUCKETS = [(0, 0, "None"), (1, 9, "1–9"), (10, 49, "10–49"), (50, 99, "50–99"),
+                  (100, 249, "100–249"), (250, 499, "250–499"), (500, None, "500+")]
+
+
+def summarize(hubs):
+    """Figures for the statistics pages. Bar widths are percentages of the largest value."""
+    every = [e for h in hubs for e in h["plugins"] + h["mods"]]
+    rated = [dict(e, hub=h["key"]) for h in hubs for e in h["plugins"] + h["mods"] if "players" in e]
+    upvotes = sum(e["upvotes"] for e in rated)
+    downvotes = sum(e["downvotes"] for e in rated)
+    authors = {}
+    for e in rated:
+        for name in {a.strip() for a in re.split(r"[;,&]| and ", e["author"]) if a.strip()}:
+            a = authors.setdefault(name, {"name": name, "players": 0, "entries": 0})
+            a["players"] += e["players"]
+            a["entries"] += 1
+    stats_hubs = [h for h in hubs if h["stats"]]
+    totals = {
+        "entries": len(every),
+        "plugins": sum(len(h["plugins"]) for h in hubs),
+        "mods": sum(len(h["mods"]) for h in hubs),
+        "authors": len({a.strip().casefold() for e in every
+                        for a in re.split(r"[;,&]| and ", e["author"]) if a.strip()}),
+        "installs": sum(e["players"] for e in rated),
+        "votes": upvotes + downvotes,
+        "approval": round(100 * upvotes / (upvotes + downvotes)) if upvotes + downvotes else 0,
+        "rated": sum(e["rating"] > 0 for e in rated),
+    }
+    return {
+        "has_stats": bool(rated),
+        "updated": min((h["stats"]["fetched"] for h in stats_hubs), default=None),
+        "stale": any(h["stats"]["stale"] for h in stats_hubs),
+        "totals": totals,
+        "display": {k: compact(v) for k, v in totals.items()},
+        "hubs": scaled([{"key": h["key"], "title": h["title"], "value": len(h["plugins"]) + len(h["mods"]),
+                         "plugins": len(h["plugins"]), "mods": len(h["mods"])} for h in hubs]),
+        "top": {h["key"]: scaled(ranked([dict(e, value=e["players"]) for e in rated if e["hub"] == h["key"]],
+                                        lambda e: (-e["players"], e["name"].casefold()))[:10])
+                for h in stats_hubs},
+        "best_rated": ranked([dict(e, stars=f"{e['rating'] / 2:.1f}", votes=e["upvotes"] + e["downvotes"],
+                                   approval=round(100 * e["upvotes"] / (e["upvotes"] + e["downvotes"])))
+                              for e in rated if e["rating"] > 0],
+                             lambda e: (-e["rating"], -(e["upvotes"] - e["downvotes"]), e["name"].casefold()))[:8],
+        "most_voted": scaled(ranked([dict(e, value=e["upvotes"] + e["downvotes"]) for e in rated],
+                                    lambda e: (-e["value"], e["name"].casefold()))[:8]),
+        "authors": scaled([dict(a, value=a["players"]) for a in
+                           ranked(authors.values(), lambda a: (-a["players"], a["name"].casefold()))[:8]]),
+        "distribution": {h["key"]: scaled(bucket([e["players"] for e in rated if e["hub"] == h["key"]]))
+                         for h in stats_hubs},
+        "compatibility": [compatibility(h) for h in hubs if h["plugins"]],
+    }
+
+
+def compatibility(hub):
+    plugins = hub["plugins"]
+    rows = [{"label": f"Runs on {p}", "count": sum(p in e["platforms"] for e in plugins)} for p in hub["platforms"]]
+    if len(hub["flavors"]) > 1:
+        rows += [{"label": f"{f} flavor ({FLAVOR_NOTES.get(f, f)})", "count": sum(f in e["flavors"] for e in plugins)}
+                 for f in hub["flavors"]]
+    for r in rows:
+        r["pct"] = round(100 * r["count"] / len(plugins))
+    return {"key": hub["key"], "title": hub["title"], "loader": hub["loader"], "total": len(plugins), "rows": rows}
+
+
+def bucket(values):
+    rows = [{"label": label, "value": sum(lo <= v and (hi is None or v <= hi) for v in values)}
+            for lo, hi, label in PLAYER_BUCKETS]
+    return [r for r in rows if r["value"] or r["label"] != "None"]
+
+
+def ranked(items, key):
+    return sorted(items, key=key)
+
+
+def scaled(rows):
+    """Adds pct, the bar length relative to the largest value in the chart."""
+    top = max((r["value"] for r in rows), default=0)
+    return [dict(r, pct=round(100 * r["value"] / top, 1) if top else 0, text=f"{r['value']:,}") for r in rows]
+
+
+def compact(n):
+    """Stat tile style: 1,284 / 12.9K / 1.2M."""
+    if n < 10_000:
+        return f"{n:,}"
+    if n < 1_000_000:
+        return f"{n / 1000:.1f}K".replace(".0K", "K")
+    return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
 
 
 def fingerprint(hubs):
