@@ -114,8 +114,18 @@ img{max-width:100%;object-fit:contain}
 .detail-list>div{flex-direction:column;gap:.15rem}
 .detail-list dd{text-align:left;line-height:1.6}
 .limit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 2rem}
-.limit-list li{padding-left:.9rem;border-left:2px solid var(--border)}
 @media(max-width:80rem){.product-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.concept,.steps,.detail-list,.limit-list li{background:var(--surface);border:1px solid var(--border);border-radius:5px}
+.concept{padding:1.1rem 1.25rem}
+.concept-grid{gap:.85rem}
+.steps{padding:1.1rem 1.25rem .45rem 2.6rem}
+.detail-list{padding:0 1.25rem}
+.detail-list>div:first-child{padding-top:.85rem}
+.detail-list>div:last-child{border-bottom:0}
+.two-col>.section{display:flex;flex-direction:column}
+.two-col>.section>.steps,.two-col>.section>.detail-list{flex:1}
+.limit-list{gap:.65rem}
+.limit-list li{padding:.8rem 1rem;border-left:3px solid var(--warning)}
 @media(max-width:62.5rem){.concept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tier.nodes{flex-wrap:wrap}.tier.nodes .node-box{flex:1 1 40%}}
 @media(max-width:47.5rem){.audience-grid,.two-col,.concept-grid,.limit-list{grid-template-columns:1fr}.cluster-diagram{padding:1rem}.node-box{padding:.65rem .6rem}}
 @media(min-width:110rem){.hub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
