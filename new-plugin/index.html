@@ -1,0 +1,119 @@
+---
+layout: default
+title: Start a new plugin
+description: Pick the right template for a Space Engineers 1 plugin, develop it by hand or with a coding agent, review it yourself and register it on the plugin hubs.
+permalink: /new-plugin/
+---
+<header class="page-heading">
+  <span class="category">PLUGIN DEVELOPMENT · SPACE ENGINEERS 1</span>
+  <h1>Start a new plugin</h1>
+  <p>Every plugin starts from one of three project templates. Each one builds out of the box, loads into the game as soon as it is set up, and has comments showing where your code goes. When the plugin is ready, you register it on a hub, where a maintainer reviews the source before players can enable it in Pulsar, Magnetar or Quasar.</p>
+  <ul class="fact-row" aria-label="Key facts">
+    <li>Free templates on GitHub</li>
+    <li>By hand or with a coding agent</li>
+    <li>Players build your plugin from source</li>
+  </ul>
+</header>
+
+<section class="section" aria-labelledby="template-title">
+  <div class="section-heading"><h2 id="template-title">Pick a template</h2></div>
+  <div class="product-grid">
+    <article class="product-card"><span class="category">CLIENT</span><h3>Client plugin</h3><p>The plugin runs only in the game client, which is true of most plugins. Pulsar loads it, and it is listed on PluginHub.</p><a class="card-link" href="https://github.com/CometWorks/client-plugin-template">client-plugin-template <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">CLIENT AND SERVER</span><h3>Server plugin</h3><p>The plugin runs on the dedicated server, alone or with a client part, like Multigrid Projector. Magnetar loads the server part, which is listed on MagnetarHub.</p><a class="card-link" href="https://github.com/CometWorks/server-plugin-template">server-plugin-template <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">QUASAR UI</span><h3>Quasar plugin</h3><p>The plugin adds pages and actions to the Quasar server control panel's web UI. Quasar loads it, and it is listed on QuasarHub.</p><a class="card-link" href="https://github.com/CometWorks/quasar-plugin-template">quasar-plugin-template <span aria-hidden="true">↗</span></a></article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="setup-title">
+  <div class="section-heading"><h2 id="setup-title">Set up the project</h2></div>
+  <p class="section-lead">These steps are for the client and server templates. The Quasar template is a <code>dotnet new</code> template instead; its README explains how to generate, build and preview a plugin.</p>
+  <div class="two-col">
+    <ol class="steps">
+      <li><strong>Create your repository.</strong> On the template's GitHub page click <strong>Use this template</strong>, create your repository, then clone it.</li>
+      <li><strong>Run <code>setup.py</code>.</strong> Give the plugin's name in <code>CapitalizedWords</code> form. It renames the projects and files, generates new GUIDs (one becomes the manifest's <code>Id</code>), and writes the game folder it finds into <code>Directory.Build.props.user</code>, which is not committed.</li>
+      <li><strong>Build it once.</strong> Open the solution in Visual Studio, Rider or VS Code and make a test build.</li>
+      <li><strong>Load it into the game.</strong> Start Pulsar with <code>-sources</code>, click <strong>Sources</strong>, then <strong>Add Development Folder</strong>, and pick the repository and its manifest XML. Check that the empty plugin can be enabled. A server plugin also goes into Magnetar as a development folder: in <code>MagnetarConfig</code> press F8 and use <strong>Local &amp; Dev Folders</strong>.</li>
+      <li><strong>Make it yours.</strong> Replace the README with your plugin's description, then follow the <code>TODO</code> comments in the code.</li>
+    </ol>
+    <dl class="platform-list detail-list">
+      <div><dt>Prerequisites</dt><dd>Space Engineers, <a href="https://github.com/SpaceGT/Pulsar">Pulsar</a>, the .NET 10 SDK, Python 3.12 or newer, and on Windows the .NET Framework 4.8.1 Developer Pack.</dd></div>
+      <div><dt>Server template</dt><dd>Also needs the Space Engineers Dedicated Server and <a href="https://github.com/CometWorks/magnetar">Magnetar</a>. It has three projects: <code>ClientPlugin</code>, <code>ServerPlugin</code> and <code>Shared</code>, which both compile. Delete the one you don't need.</dd></div>
+      <div><dt>Targets</dt><dd>On Windows the projects build for <code>net48</code> (Pulsar's <code>Legacy</code>) and <code>net10.0</code> (<code>Interim</code>). On Linux they build only for <code>net10.0</code>.</dd></div>
+      <div><dt>Version</dt><dd>The plugin's version is in <code>Version.Build.props</code>.</dd></div>
+      <div><dt>Torch</dt><dd>Torch plugins don't run on Magnetar. For one, use the server template's <code>last-torch-compatible</code> tag.</dd></div>
+      <div><dt>Old projects</dt><dd>If an old plugin's project isn't in SDK format, start over from the current template and move the logic across. A coding agent does that port well.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="develop-title">
+  <div class="section-heading"><h2 id="develop-title">Write the plugin</h2></div>
+  <div class="audience-grid">
+    <article class="product-card">
+      <span class="category">BY HAND</span>
+      <h3>Your IDE and the game</h3>
+      <ul class="feature-list">
+        <li><strong>Read the template's README.</strong> It covers the configuration dialog, debugging, transpiler and preloader patches, and the publicizer.</li>
+        <li><strong>Learn from other plugins.</strong> Every registered plugin is open source on GitHub. Plugins that patch the same part of the game are the best examples.</li>
+        <li><strong>Debug a Debug build.</strong> Set the development folder to Debug and attach your IDE's debugger to <code>Legacy.exe</code> or <code>Interim.exe</code> to stop in your plugin and in most of the game.</li>
+        <li><strong>Test the Release build.</strong> Switch the development folder to Release before each release. Pulsar compiles the plugin from source like it does on the players' PCs, without MSBuild, so it can fail where the IDE build worked.</li>
+      </ul>
+    </article>
+    <article class="product-card">
+      <span class="category">WITH A CODING AGENT</span>
+      <h3>An agent with the skills</h3>
+      <ul class="feature-list">
+        <li><strong>Install the skills.</strong> <code>npx skills add CometWorks/skills</code> gives the agent the game's decompiled code, a patching handbook and the code of other plugins to search.</li>
+        <li><strong>Start the agent in the repository.</strong> The template's <code>AGENTS.md</code> points it to the skills. Ask it to read the game code it patches before it writes the patch.</li>
+        <li><strong>Let it build.</strong> The projects build with <code>dotnet build</code>, so the agent can build, read the errors and fix them without you.</li>
+        <li><strong>Test in the game yourself.</strong> The agent can't see the game. Give it Pulsar's <code>info.log</code> and the game log when something fails.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="register-title">
+  <div class="section-heading"><h2 id="register-title">Register on the hubs</h2></div>
+  <p class="section-lead">Players get plugins from the hubs. Each hub is a GitHub repository of manifest XML files that point to a commit of your public repository. The player's Pulsar, or the server's Magnetar, builds the plugin from that source.</p>
+  <div class="two-col">
+    <ol class="steps">
+      <li><strong>Make the repository public.</strong> You can develop in a private one, but the review needs public code with a license.</li>
+      <li><strong>Fill in the manifest.</strong> Push the release commit and put its full hash into the manifest's <code>Commit</code>. New source folders, NuGet packages and data files must be listed in it too.</li>
+      <li><strong>Review it yourself.</strong> Use the <code>se-dev-plugin-review</code> skill, the same one the hub maintainers use. See <a href="#self-review-title">Review your plugin first</a> below.</li>
+      <li><strong>Test that exact commit.</strong> Clone your fork of the hub, add your manifest, and add the clone as a local hub in Pulsar's <strong>Sources</strong> dialog. Disable the original hub and enable your plugin in Release mode.</li>
+      <li><strong>Open the pull request.</strong> Add your manifest as <code>Plugins/&lt;YourPlugin&gt;.xml</code> in your fork of the hub and open a pull request titled like <code>Add Your Plugin</code>.</li>
+      <li><strong>Wait for the review.</strong> A check validates the XML, then a maintainer reads your source code, which takes time.</li>
+      <li><strong>Release updates the same way.</strong> A pull request that changes only <code>Commit</code>, titled like <code>Your Plugin 1.2.0</code>. Reviewers then read the changes between the two commits.</li>
+    </ol>
+    <dl class="platform-list detail-list">
+      <div><dt>Client plugin</dt><dd><a href="https://github.com/StarCpt/PluginHub">PluginHub</a>, in <code>Plugins/</code></dd></div>
+      <div><dt>Server plugin</dt><dd><a href="https://github.com/CometWorks/magnetar-hub">MagnetarHub</a>, in <code>Plugins/</code></dd></div>
+      <div><dt>Client and server</dt><dd>Both hubs, one manifest in each</dd></div>
+      <div><dt>Quasar UI plugin</dt><dd><a href="https://github.com/CometWorks/quasar-hub">QuasarHub</a>, in <code>Plugins/</code></dd></div>
+      <div><dt>Client-side Workshop mod</dt><dd>PluginHub, in <code>Plugins/Mods/</code>. Search there for its Workshop ID first, then start from <code>SampleMod.xml</code>.</dd></div>
+      <div><dt>After the release</dt><dd>Tell players how to report bugs, and answer them. If you stop maintaining the plugin, look for a new maintainer, ask for the hub entry to be hidden and keep the repository public so others can fork it.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="self-review-title">
+  <div class="section-heading"><h2 id="self-review-title">Review your plugin first</h2></div>
+  <p class="section-lead">Hub maintainers review plugins with the <a href="https://github.com/CometWorks/skills/tree/main/skills/se-dev-plugin-review"><code>se-dev-plugin-review</code></a> skill and its <a href="https://github.com/CometWorks/skills/blob/main/skills/se-dev-plugin-review/ReviewPolicy.md">review policy</a>. Run the same review yourself and fix what it finds, and your pull request goes through faster. Before you open the pull request, ask your agent to check the code against the review policy. Once it is open, ask the agent to <code>Use se-dev-plugin-review on &lt;your hub pull request URL&gt;</code>. It shows the review as a preview and posts nothing unless you reply <code>confirm</code>, so you can keep it to yourself.</p>
+  <ul class="limit-list">
+    <li><strong>Security and supply chain.</strong> No committed DLLs or executables: use NuGet references or hashed asset downloads. No telemetry, hidden network calls, self-updating code or obfuscation. Updates go through the hub.</li>
+    <li><strong>Multiplayer fairness.</strong> No unfair advantage over other players and no way around the server's authority.</li>
+    <li><strong>Files.</strong> No changes to installed game or mod files. Settings stay in the plugin's own data folder.</li>
+    <li><strong>Compatibility and performance.</strong> Patches that coexist with other plugins and don't cost noticeable performance.</li>
+    <li><strong>Platform and runtime restrictions.</strong> Limit the manifest to a platform or runtime only where the code needs it.</li>
+    <li><strong>Release commit.</strong> The commit in the manifest is on the default branch of the public repository.</li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="docs-title">
+  <div class="section-heading"><h2 id="docs-title">Documentation</h2></div>
+  <div class="product-grid">
+    <article class="product-card"><span class="category">GUIDE</span><h3>Developer guide</h3><p>Patching basics, local testing, how players' PCs differ, and the hub manifest field by field.</p><a class="card-link" href="https://github.com/CometWorks/skills/blob/main/skills/se-dev-plugin-guide/SKILL.md">Plugin developer guide <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">SKILLS</span><h3>Agent skills</h3><p>Plugin, mod and script skills for coding agents, with searchable decompiled game code.</p><a class="card-link" href="https://github.com/CometWorks/skills">Skills on GitHub <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">GUIDE</span><h3>Improve a plugin</h3><p>Add a feature to an existing plugin with a coding agent instead of starting a new one.</p><a class="card-link" href="{{ '/improve-plugin/' | relative_url }}">How to improve a plugin <span aria-hidden="true">→</span></a></article>
+  </div>
+</section>
