@@ -166,6 +166,7 @@ p.hero-figure{font:650 clamp(2.8rem,4.6vw,4rem)/1 var(--heading);letter-spacing:
 .privacy-note{margin-top:.9rem;padding:.85rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:5px;font-size:.85rem;line-height:1.65;max-width:none;overflow-wrap:anywhere}
 .privacy-note strong{color:var(--text);font-weight:600}
 .privacy-note code{font-size:.85em}
+.steps code,.detail-list code{font-size:.85em;overflow-wrap:anywhere}
 
 .page-heading .data-stamp{margin-top:.6rem}
 .bar-list,.rated-list,.meter-list{list-style:none;margin:0;padding:0}
