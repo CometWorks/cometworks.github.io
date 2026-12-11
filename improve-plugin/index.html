@@ -1,0 +1,52 @@
+---
+layout: default
+title: Improve a plugin
+description: Add a feature to an existing Space Engineers 1 plugin with a coding agent, test your fork in Pulsar, and contribute it back to the plugin's author.
+permalink: /improve-plugin/
+---
+<header class="page-heading">
+  <span class="category">PLUGIN DEVELOPMENT · SPACE ENGINEERS 1</span>
+  <h1>Improve an existing plugin</h1>
+  <p>Maybe a plugin you use doesn't support your hardware yet, such as another head tracking protocol, a different controller or a new display. Extending that plugin is usually less work than writing a new one, because it already hooks into the game in the right places. A coding agent can do most of the coding, and you can use the result in your own game before the plugin's author has seen it.</p>
+  <ul class="fact-row" aria-label="Key facts">
+    <li>Every hub plugin is open source</li>
+    <li>Test it in your own game first</li>
+    <li>Contribute it back with a pull request</li>
+  </ul>
+</header>
+
+<section class="section" aria-labelledby="steps-title">
+  <div class="section-heading"><h2 id="steps-title">Step by step</h2></div>
+  <div class="two-col">
+    <ol class="steps">
+      <li><strong>Pick a coding agent.</strong> Use a frontier model with a coding agent, such as Claude Code.</li>
+      <li><strong>Document the hardware.</strong> Ask the agent to research the new hardware and write its protocol down in a document in the repository. The tests in step 7 are built from it.</li>
+      <li><strong>Fork the plugin.</strong> Fork the plugin's repository on GitHub and clone your fork, so you can open a pull request later. The plugin's XML file in the <code>Plugins</code> folder of <a href="https://github.com/StarCpt/PluginHub">PluginHub</a> names its repository.</li>
+      <li><strong>Install the development skills.</strong> Run <code>npx skills add CometWorks/skills</code>. The <a href="https://github.com/CometWorks/skills">skills repository</a> covers other agents and a manual install.</li>
+      <li><strong>Prepare the game code.</strong> Run <code>prepare.sh</code> (Linux) or <code>Prepare.bat</code> (Windows) in the <code>se-dev-game-code</code> skill's folder. It decompiles the game and indexes the code, which takes 5 to 15 minutes. If you skip this, the agent does it on first use and you wait then.</li>
+      <li><strong>Load your fork into Pulsar.</strong> Start Pulsar with <code>-sources</code>, click <strong>Sources</strong>, then <strong>Add Development Folder</strong>, and pick the clone. The fork has the same <code>Id</code> as the hub version, so Pulsar loads the fork in its place while the development folder is added. Check that the unchanged fork works like the hub version before you change anything.</li>
+      <li><strong>Ask the agent for the feature.</strong> For new hardware, for example: "Add support for &lt;hardware&gt; to this plugin. Make the hardware selectable in the plugin's settings and keep the original hardware as the default. Don't break the original code path. Build a test suite from the protocol document."</li>
+      <li><strong>Test it in the game yourself.</strong> Try the new hardware and the original one. The agent can't see the game. Switch the development folder to Release for the final test, since that is the build players get. If something fails, give the agent Pulsar's <code>info.log</code> and the game log.</li>
+      <li><strong>Contribute it back.</strong> Commit, push to your fork and open a pull request on the plugin's original repository. Describe what you added and how you tested it. Once the author merges it, they release it through the hub as usual.</li>
+    </ol>
+    <dl class="platform-list detail-list">
+      <div><dt>Game</dt><dd>Space Engineers 1 with <a href="https://github.com/SpaceGT/Pulsar">Pulsar</a>. Space Engineers 2 has its own skills in <a href="https://github.com/CometWorks/skills2">CometWorks/skills2</a>.</dd></div>
+      <div><dt>Coding agent</dt><dd>Any agent that supports <a href="https://agentskills.io">skills</a>. Agents cost money if you use them a lot, but they save a lot of time on this kind of work.</dd></div>
+      <div><dt>Disk space</dt><dd>About 1.5 GB for the prepared game code index.</dd></div>
+      <div><dt>Your fork</dt><dd>It works from the development folder the whole time, so you can use the new feature before the author merges or releases it.</dd></div>
+      <div><dt>Let others try it</dt><dd>Other players can try your fork before the author releases it. In Pulsar's <strong>Sources</strong> dialog they click <strong>Add Remote Plugin</strong> and enter your GitHub user name, the repository name, the branch and the manifest XML file. Pulsar builds the plugin from the latest commit of that branch, checks it for new commits every two hours, and loads it in place of the hub version, just like your development folder. Ask them only once you have pushed a version that works for you.</dd></div>
+      <div><dt>If the author doesn't answer</dt><dd>You can publish the fork as a plugin of its own. Check the original's license first. Then give it a new <code>Id</code> and name, submit it to the hub as described in the <a href="https://github.com/CometWorks/skills/blob/main/skills/se-dev-plugin-guide/Submitting.md">submission guide</a>, and say in the hub pull request which plugin it is based on.</dd></div>
+      <div><dt>Decompiled code</dt><dd>Never publish it, not even in an issue or a pull request.</dd></div>
+    </dl>
+  </div>
+</section>
+
+
+<section class="section" aria-labelledby="docs-title">
+  <div class="section-heading"><h2 id="docs-title">Documentation</h2></div>
+  <div class="product-grid">
+    <article class="product-card"><span class="category">SKILLS</span><h3>Agent skills</h3><p>Plugin, mod and script skills for coding agents, with searchable decompiled game code.</p><a class="card-link" href="https://github.com/CometWorks/skills">Skills on GitHub <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">GUIDE</span><h3>Developer guide</h3><p>Templates, local testing with development folders, the hub manifest and submitting to the hubs.</p><a class="card-link" href="https://github.com/CometWorks/skills/blob/main/skills/se-dev-plugin-guide/SKILL.md">Plugin developer guide <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">LOADER</span><h3>Pulsar</h3><p>The plugin loader that builds your fork from source, just as it builds hub plugins on the players' PCs.</p><a class="card-link" href="https://github.com/SpaceGT/Pulsar">Pulsar on GitHub <span aria-hidden="true">↗</span></a></article>
+  </div>
+</section>
