@@ -48,15 +48,6 @@ stats: true
   </div>
 </section>
 
-<section class="section" aria-labelledby="developers-title">
-  <div class="section-heading"><h2 id="developers-title">For plugin developers</h2></div>
-  <div class="product-grid">
-    <article class="product-card"><span class="category">SKILLS</span><h3>Agent skills</h3><p>Skills that teach coding agents how Space Engineers plugins, mods and scripts work, with searchable game code.</p><a class="card-link" href="https://github.com/CometWorks/skills">Skills on GitHub <span aria-hidden="true">↗</span></a></article>
-    <article class="product-card"><span class="category">TEMPLATES</span><h3>Start a new plugin</h3><p>Begin from the client plugin template. A server template covers plugins with a dedicated server part.</p><a class="card-link" href="https://github.com/CometWorks/client-plugin-template">Client plugin template <span aria-hidden="true">↗</span></a></article>
-    <article class="product-card"><span class="category">GUIDE</span><h3>Improve a plugin</h3><p>Add a feature to an existing plugin with a coding agent, test your fork in Pulsar and contribute it back.</p><a class="card-link" href="{{ '/improve-plugin/' | relative_url }}">How to improve a plugin <span aria-hidden="true">→</span></a></article>
-  </div>
-</section>
-
 {% if s.has_stats %}
 <section class="section" aria-labelledby="popular-title">
   <div class="section-heading"><h2 id="popular-title">Popular right now</h2><a href="{{ '/stats/' | relative_url }}">All statistics <span aria-hidden="true">→</span></a></div>
@@ -87,3 +78,12 @@ stats: true
   </section>
   <section class="section runtime-section" aria-labelledby="support-title"><div class="section-heading"><h2 id="support-title">OS &amp; runtime support</h2></div><dl class="platform-list"><div><dt>Linux</dt><dd>.NET 10</dd></div><div><dt>Windows</dt><dd>.NET 10<br>.NET Framework 4.8</dd></div></dl><p class="data-stamp">Check the catalogue for each plugin’s supported platform and loader flavor.</p></section>
 </div>
+
+<section class="section" aria-labelledby="developers-title">
+  <div class="section-heading"><h2 id="developers-title">For plugin developers</h2></div>
+  <div class="product-grid">
+    <article class="product-card"><span class="category">SKILLS</span><h3>Agent skills</h3><p>Skills that teach coding agents how Space Engineers plugins, mods and scripts work, with searchable game code.</p><a class="card-link" href="https://github.com/CometWorks/skills">Skills on GitHub <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">TEMPLATES</span><h3>Start a new plugin</h3><p>Begin from the client plugin template. A server template covers plugins with a dedicated server part.</p><a class="card-link" href="https://github.com/CometWorks/client-plugin-template">Client plugin template <span aria-hidden="true">↗</span></a></article>
+    <article class="product-card"><span class="category">GUIDE</span><h3>Improve a plugin</h3><p>Add a feature to an existing plugin with a coding agent, test your fork in Pulsar and contribute it back.</p><a class="card-link" href="{{ '/improve-plugin/' | relative_url }}">How to improve a plugin <span aria-hidden="true">→</span></a></article>
+  </div>
+</section>
