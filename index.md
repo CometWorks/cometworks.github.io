@@ -83,7 +83,7 @@ stats: true
   <div class="section-heading"><h2 id="developers-title">For plugin developers</h2></div>
   <div class="product-grid">
     <article class="product-card"><span class="category">SKILLS</span><h3>Agent skills</h3><p>Skills that teach coding agents how Space Engineers plugins, mods and scripts work, with searchable game code.</p><a class="card-link" href="https://github.com/CometWorks/skills">Skills on GitHub <span aria-hidden="true">↗</span></a></article>
-    <article class="product-card"><span class="category">GUIDE</span><h3>Start a new plugin</h3><p>Pick a template, develop by hand or with a coding agent, then review your plugin and register it on the hubs.</p><a class="card-link" href="{{ '/new-plugin/' | relative_url }}">How to start a plugin <span aria-hidden="true">→</span></a></article>
-    <article class="product-card"><span class="category">GUIDE</span><h3>Improve a plugin</h3><p>Add a feature to an existing plugin with a coding agent, test your fork in Pulsar and contribute it back.</p><a class="card-link" href="{{ '/improve-plugin/' | relative_url }}">How to improve a plugin <span aria-hidden="true">→</span></a></article>
+    <article class="product-card"><span class="category">GUIDE</span><h3>Develop a new plugin</h3><p>Pick a template, develop by hand or with a coding agent, then review your plugin and register it on the hubs.</p><a class="card-link" href="{{ '/new-plugin/' | relative_url }}">How to develop a new plugin <span aria-hidden="true">→</span></a></article>
+    <article class="product-card"><span class="category">GUIDE</span><h3>Improve an existing plugin</h3><p>Add a feature to an existing plugin with a coding agent, test your fork in Pulsar and contribute it back.</p><a class="card-link" href="{{ '/improve-plugin/' | relative_url }}">How to improve an existing plugin <span aria-hidden="true">→</span></a></article>
   </div>
 </section>
