@@ -26,7 +26,7 @@ HUBS = {
     "se1": {
         "title": "Space Engineers 1",
         "loader": "Pulsar",
-        "repo": "StarCpt/PluginHub",
+        "repo": "CometWorks/se1-pulsar-hub",
         "environments": [
             ("Legacy", "Windows", "CLR"),
             ("Legacy", "Proton", "Mono"),
@@ -37,7 +37,7 @@ HUBS = {
     "se2": {
         "title": "Space Engineers 2",
         "loader": "Pulsar",
-        "repo": "StarCpt/PluginHub-SE2",
+        "repo": "CometWorks/se2-pulsar-hub",
         "environments": [
             ("Modern", "Windows", "CoreCLR"),
             ("Modern", "Linux", "CoreCLR"),
