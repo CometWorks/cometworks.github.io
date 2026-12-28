@@ -5,7 +5,7 @@ Contents of the cometworks.github.io Web page.
 ## Plugin list
 
 The pages under `/plugins/` list the plugins and mods of the four plugin hubs:
-[PluginHub](https://github.com/StarCpt/PluginHub), [PluginHub-SE2](https://github.com/StarCpt/PluginHub-SE2),
+[PluginHub](https://github.com/CometWorks/se1-pulsar-hub), [PluginHub-SE2](https://github.com/CometWorks/se2-pulsar-hub),
 [magnetar-hub](https://github.com/CometWorks/magnetar-hub) and [quasar-hub](https://github.com/CometWorks/quasar-hub).
 The `Pages` workflow checks out the hubs, runs `_tools/fetch_plugin_stats.py` and
 `_tools/build_plugin_list.py` to write `_data/plugin_stats.json` and `_data/plugins.json`,
