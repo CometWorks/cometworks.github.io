@@ -29,9 +29,9 @@ Contents:
 
 | Template | Pick it when | Loaded by | Hub |
 |---|---|---|---|
-| [client-plugin-template](https://github.com/CometWorks/client-plugin-template) | The plugin runs only in the game client. This is most plugins. | Pulsar | [PluginHub](https://github.com/StarCpt/PluginHub) |
-| [server-plugin-template](https://github.com/CometWorks/server-plugin-template) | The plugin needs a server-side companion (like Multigrid Projector) or runs only on the dedicated server. | Pulsar + Magnetar | PluginHub + [MagnetarHub](https://github.com/CometWorks/magnetar-hub) |
-| [quasar-plugin-template](https://github.com/CometWorks/quasar-plugin-template) | You extend the [Quasar](https://github.com/CometWorks/quasar) server control panel's web UI. | Quasar | [QuasarHub](https://github.com/CometWorks/quasar-hub) |
+| [client-plugin-template](https://github.com/CometWorks/client-plugin-template) | The plugin runs only in the game client. This is most plugins. | Pulsar | [Pulsar Hub](https://github.com/CometWorks/se1-pulsar-hub) |
+| [server-plugin-template](https://github.com/CometWorks/server-plugin-template) | The plugin needs a server-side companion (like Multigrid Projector) or runs only on the dedicated server. | Pulsar + Magnetar | Pulsar Hub + [Magnetar Hub](https://github.com/CometWorks/magnetar-hub) |
+| [quasar-plugin-template](https://github.com/CometWorks/quasar-plugin-template) | You extend the [Quasar](https://github.com/CometWorks/quasar) server control panel's web UI. | Quasar | [Quasar Hub](https://github.com/CometWorks/quasar-hub) |
 
 The server template has three projects: `ClientPlugin`, `ServerPlugin` and `Shared`, a shared project
 compiled into both. Delete the project you don't need; for a single project, move the code out of
@@ -100,7 +100,7 @@ Plugins change the game by patching its methods at runtime with [Harmony](https:
   assemblies in `GameAssembliesToPublicize.cs`. Pulsar publicizes the same assemblies when it compiles your
   plugin. Without it use Harmony's `AccessTools`.
 - Use a unique Harmony ID and never call `UnpatchAll()`: it removes other plugins' patches too.
-- Pulsar ships Harmony 2.4.2; don't bundle your own.
+- Pulsar 2.5 ships `Lib.Harmony` `3.0.0-rc.11`. Use that version for local builds and leave Harmony out of the plugin manifest.
 - The server template's `[EnsureCode("hash")]` attribute checks that a patched method's code hasn't changed
   since you wrote the patch, so a game update disables the patch instead of crashing the game.
 
@@ -120,7 +120,8 @@ folder there:
 | Interim | SE1 on .NET 10 (Windows and Linux) | `Interim.exe`, `Interim.bin` on Linux | `Interim\` if that folder exists, otherwise `Legacy\` |
 | Modern | SE2 | `Modern.exe`, `Modern.bin` | `Modern\` |
 
-Pulsar's log is `info.log` in the data folder; on Windows the game's own log is in `%AppData%\SpaceEngineers`. Create an
+Pulsar 2.5 stores `sources.xml`, `Profiles/`, `Plugins/<hash>/` and `info.log` in the data folder.
+On Windows the game's own log is in `%AppData%\SpaceEngineers`. Create an
 empty `Interim` folder next to `Legacy` to give the .NET 10 flavor its own profiles and plugin cache, so you
 can test both flavors without one overwriting the other. A Pulsar update wipes the install folder except the
 data folders, so keep nothing else there.
@@ -148,9 +149,10 @@ A **Debug** build has symbols with embedded source: attach your IDE's debugger t
 `Interim.exe` and set breakpoints in your plugin and in most of the game. A **Release** build is exactly
 what players get. New dev folders default to Debug, so switch to Release before your final test.
 
-Pulsar compiles only the `.cs` files: the tracked and untracked but not ignored files under
-`SourceDirectories`. It never runs MSBuild, so a project that builds in the IDE can still fail here. That
-is why this test matters.
+By default, Pulsar compiles the tracked and untracked `.cs` files under `SourceDirectories`,
+skipping ignored files. This bypasses MSBuild, so test the plugin in Pulsar even if the IDE build
+passes. A manifest can request a project build with `DotNetBuild`. That requires
+`AllowDotNetBuilds` in Pulsar's `config.xml`.
 
 ### Way 2: deploy the DLL from the IDE
 
@@ -194,9 +196,9 @@ debugging works the same way as on Windows. The templates build only for `net10.
 When a player enables your plugin, Pulsar downloads your repository at the commit named in the hub
 manifest and compiles it on their machine. That build differs from yours:
 
-- **No MSBuild.** Your `.csproj`, `Directory.Build.props`, build events, resources, analyzers, source
+- **Default source build.** Your `.csproj`, `Directory.Build.props`, build events, resources, analyzers, source
   generators and implicit global usings are ignored. Pulsar compiles the `.cs` files under
-  `SourceDirectories` with Roslyn as C# 14, in Release mode, with unsafe code allowed.
+  `SourceDirectories` with Roslyn as C# 15, in Release mode, with unsafe code allowed.
 - **Committed files only.** Untracked files that a development folder picks up are missing on GitHub.
   Commit everything before you put the commit hash into the manifest.
 - **Fixed references.** The game's DLLs plus Harmony, Newtonsoft.Json, Mono.Cecil, NLog, DiscordRPC and
@@ -204,7 +206,7 @@ manifest and compiles it on their machine. That build differs from yours:
   `Asset` in the manifest.
 - **Different symbols.** Pulsar defines `PULSAR` and `TRACE`, `NETFRAMEWORK` on Legacy, `NETCOREAPP` on
   Interim and `LINUX` on Linux. `DEBUG` and the template's `LOCAL_BUILD` are not defined.
-- **Random assembly name, no generated version.** Don't rely on `Assembly.GetName().Name` or the DLL's
+- **Assembly name derived from the plugin ID, no generated version.** Don't rely on `Assembly.GetName().Name` or the DLL's
   path. The template writes `[assembly: AssemblyVersion]` itself when `LOCAL_BUILD` is not defined.
 - **Every flavor and platform.** Players run Legacy on Windows (.NET Framework), Legacy under Proton (Mono)
   and Interim on Windows and Linux (.NET 10). Test the ones you support and declare the rest out with
@@ -223,7 +225,7 @@ machine end up in their `info.log`.
 
 The manifest tells the hub and Pulsar where your code is and how to build it. The template ships it in the
 repository root, renamed by `setup.py` (the server template ships one for each hub). The same format serves
-PluginHub and MagnetarHub; QuasarHub has its own.
+Pulsar Hub and Magnetar Hub. Quasar Hub has its own.
 
 ```xml
 <?xml version="1.0"?>
@@ -255,7 +257,7 @@ PluginHub and MagnetarHub; QuasarHub has its own.
 | `Description` | no | Text of the details panel, up to 1000 characters. Indent it with the XML (the common indentation is removed), keep each paragraph on one line and separate paragraphs with a blank line. |
 | `Commit` | yes | Full commit hash of the release, lowercase. Pulsar downloads and compiles exactly this commit. |
 | `SourceDirectories` | no | Folders whose `.cs` files are compiled (case-sensitive). Without it every `.cs` file in the repository is compiled, test projects included. |
-| `NuGetReferences` | no | `<PackageReference Include="Name" Version="1.2.3" />` for each package. Your `.csproj` references are not used. Packages must support `net48` or `netstandard2.0` for Legacy; use `netstandard2.0` to cover both flavors. Don't add Harmony. |
+| `NuGetReferences` | no | `<PackageReference Include="Name" Version="1.2.3" />` for each package. Specify an exact version. Pulsar's source build skips wildcards and ignores `.csproj` references. Packages must support `net48` or `netstandard2.0` for Legacy; use `netstandard2.0` to cover both flavors. Don't add Harmony. |
 | `Asset` | no | Files to put on disk: `<Asset Name="AssetFolder" Path="ClientPlugin/Assets/" />` copies a folder from the repository and makes Pulsar call your plugin's `LoadAssets(string folder)`. `Url` downloads a file (give its `Sha256`), `Extract="true"` unpacks an archive, `Placement="Bin"` puts it next to the DLL, `Reference="true"` compiles against a downloaded DLL. |
 | `DependencyIds` | no | `<Id>` of plugins or Workshop mods that are enabled together with yours. |
 | `GroupId` | no | Plugins sharing it are mutually exclusive: enabling one disables the others. |
@@ -268,7 +270,7 @@ Older templates and samples show an `<AssetFolder>` element, a NuGet `<Config>` 
 `NETFramework`/`NETCoreApp` runtime names. Current Pulsar ignores or doesn't match these; use the forms
 above.
 
-For a server plugin on MagnetarHub, `SourceDirectories` lists `ServerPlugin` and `Shared`. A QuasarHub
+For a server plugin on Magnetar Hub, `SourceDirectories` lists `ServerPlugin` and `Shared`. A Quasar Hub
 manifest names the project to build (`ProjectPath`), the `quasar-plugin.json` package manifest and the
 supported Quasar versions; copy `quasar-hub.xml` from the Quasar template.
 
@@ -276,12 +278,12 @@ supported Quasar versions; copy `quasar-hub.xml` from the Quasar template.
 
 | Plugin | Hub | Folder |
 |---|---|---|
-| Client plugin | [StarCpt/PluginHub](https://github.com/StarCpt/PluginHub) | `Plugins/` |
-| Client-side Workshop mod | [StarCpt/PluginHub](https://github.com/StarCpt/PluginHub) | `Plugins/Mods/` |
+| Client plugin | [CometWorks/se1-pulsar-hub](https://github.com/CometWorks/se1-pulsar-hub) | `Plugins/` |
+| Client-side Workshop mod | [CometWorks/se1-pulsar-hub](https://github.com/CometWorks/se1-pulsar-hub) | `Plugins/Mods/` |
 | Server plugin | [CometWorks/magnetar-hub](https://github.com/CometWorks/magnetar-hub) | `Plugins/` |
 | Quasar UI plugin | [CometWorks/quasar-hub](https://github.com/CometWorks/quasar-hub) | `Plugins/` |
 
-A plugin with a client and a server part goes to both PluginHub and MagnetarHub.
+A plugin with a client and a server part goes to both Pulsar Hub and Magnetar Hub.
 
 1. Make your repository public. You can develop in a private one, but the review needs public code.
 2. Commit and push the release, and put its full hash into `Commit`.
@@ -339,7 +341,7 @@ Agents cost money if you use them a lot, but they save a lot of time on this kin
 
 ## FAQ {#faq}
 
-**Which C# version can I use?** C# 14; Pulsar compiles with it. Set `LangVersion` to `latestMinor` or 14.
+**Which C# version can I use?** Pulsar 2.5 compiles plugin sources with C# 15. Use syntax that your local SDK also supports.
 Mods are limited to C# 7.3 and PB scripts to C# 6, because the game compiles those itself.
 
 **Can I use NuGet packages?** Yes, declared in `NuGetReferences`. For the Legacy flavor they need
