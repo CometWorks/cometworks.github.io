@@ -22,7 +22,7 @@ Contents:
 4. [Test your plugin locally](#testing)
 5. [Local runs vs. the players' PCs](#players)
 6. [Fill the manifest XML](#manifest)
-7. [Submit to PluginHub-SE2](#submit)
+7. [Submit to Pulsar Hub](#submit)
 8. [Develop with AI coding agents](#ai-agents)
 9. [FAQ](#faq)
 
@@ -59,7 +59,7 @@ SE2 is in early access and Keen documents little of its code, so you read the co
   folder, or let a coding agent prepare it on first use. After a game update it decompiles again. Without the
   skill, open the DLLs in the game's `Game2` folder with [ILSpy](https://github.com/icsharpcode/ILSpy),
   dnSpyEx or Rider's decompiler.
-- **Other plugins.** Every plugin on PluginHub-SE2 is open source. Find similar ones in the
+- **Other plugins.** Every plugin on Pulsar Hub is open source. Find similar ones in the
   [plugin list](/plugins/se2/) and read how they do it. The `se2-dev-plugin` skill downloads and indexes them
   for search.
 - **Not SE1.** Many type names look familiar, but the engine changed. Check every SE1 habit against the SE2
@@ -82,7 +82,7 @@ Plugins change the game by patching its methods at runtime with [Harmony](https:
   [Krafs Publicizer](https://github.com/krafs/Publicizer) as the template's README describes. Pulsar
   publicizes the same assemblies when it compiles your plugin. Without it use Harmony's `AccessTools`.
 - Use a unique Harmony ID and never call `UnpatchAll()`: it removes other plugins' patches too.
-- Pulsar ships Harmony 2.4.2; don't bundle your own.
+- Pulsar 2.5 ships `Lib.Harmony` `3.0.0-rc.11`. Use that version for local builds and leave Harmony out of the plugin manifest.
 
 The `se2-dev-plugin` skill has a step-by-step patching handbook that is just as readable for people.
 
@@ -92,7 +92,7 @@ The `se2-dev-plugin` skill has a step-by-step patching handbook that is just as 
 
 Pulsar installs into `%AppData%\Pulsar` on Windows and `~/.config/Pulsar` on Linux. SE2 uses the `Modern`
 data folder there: Pulsar's log is `Modern/info.log`, profiles are in `Modern/Profiles`, the compiled plugin
-cache is in `Modern/GitHub` and `Modern/DevFolder`. A Pulsar update wipes the install folder except the data
+cache is in `Modern/Plugins/<hash>/`. Pulsar 2.5 saves sources in `Modern/sources.xml`. A Pulsar update wipes the install folder except the data
 folders, so keep nothing else there.
 
 Useful command-line options:
@@ -117,8 +117,10 @@ A Debug build has symbols with embedded source: attach your IDE's debugger to th
 breakpoints in your plugin and in the game. A Release build is exactly what players get. New dev folders
 build in Debug, so switch to Release before your final test.
 
-Pulsar compiles only the `.cs` files, tracked and untracked but not ignored, under `SourceDirectories`. It
-never runs MSBuild, so a project that builds in the IDE can still fail here. That is why this test matters.
+By default, Pulsar compiles the tracked and untracked `.cs` files under `SourceDirectories`,
+skipping ignored files. This bypasses MSBuild, so test the plugin in Pulsar even if the IDE build
+passes. A manifest can request a project build with `DotNetBuild`. That requires
+`AllowDotNetBuilds` in Pulsar's `config.xml`.
 
 ### Way 2: deploy the DLL from the IDE
 
@@ -146,9 +148,9 @@ automatically. Building, deploying and debugging work as on Windows.
 When a player enables your plugin, Pulsar downloads your repository at the commit named in the hub manifest
 and compiles it on their machine. That build differs from yours:
 
-- **No MSBuild.** Your `.csproj`, `Directory.Build.props`, build events, resources, analyzers, source
+- **Default source build.** Your `.csproj`, `Directory.Build.props`, build events, resources, analyzers, source
   generators and implicit global usings are ignored. Pulsar compiles the `.cs` files under
-  `SourceDirectories` with Roslyn as C# 14, in Release mode.
+  `SourceDirectories` with Roslyn as C# 15, in Release mode.
 - **Committed files only.** Untracked files that a development folder picks up are missing on GitHub. Commit
   everything before you put the commit hash into the manifest.
 - **Fixed references.** The game's `SpaceEngineers2.dll`, `VRage*.dll` and `Game2*.dll` plus Harmony,
@@ -156,7 +158,7 @@ and compiles it on their machine. That build differs from yours:
   Anything else must come from `NuGetReferences` or an `Asset` in the manifest.
 - **Different symbols.** Pulsar defines `PULSAR`, `TRACE`, `NETCOREAPP`, and `LINUX` on Linux. `DEBUG` and the
   template's `DEV_BUILD` are not defined.
-- **Random assembly name.** Don't rely on `Assembly.GetName().Name` or the DLL's path.
+- **Assembly name derived from the plugin ID.** Don't rely on `Assembly.GetName().Name` or the DLL's path.
 - **Windows and Linux.** Players run both. Avoid Windows-only APIs, or restrict the plugin with `Platforms`.
 - **No extra files.** Only compiled code arrives. Ship data files as assets and load them in `LoadAssets`.
   Keep settings in the folder Pulsar gives you through `GetConfigPath`, as the template does.
@@ -167,7 +169,7 @@ machine end up in their `info.log`.
 
 ## Fill the manifest XML {#manifest}
 
-The manifest tells PluginHub-SE2 and Pulsar where your code is and how to build it. The template ships it in
+The manifest tells Pulsar Hub and Pulsar where your code is and how to build it. The template ships it in
 the repository root as `ClientPluginTemplate.xml`, renamed by `setup.py`.
 
 ```xml
@@ -200,7 +202,7 @@ the repository root as `ClientPluginTemplate.xml`, renamed by `setup.py`.
 | `Description` | no | Text of the details panel, up to 1000 characters. Indent it with the XML (the common indentation is removed), keep each paragraph on one line and separate paragraphs with a blank line. |
 | `Commit` | yes | Full commit hash of the release, lowercase. Pulsar downloads and compiles exactly this commit. |
 | `SourceDirectories` | no | Folders whose `.cs` files are compiled (case-sensitive). Without it every `.cs` file in the repository is compiled. |
-| `NuGetReferences` | no | `<PackageReference Include="Name" Version="1.2.3" />` for each package; they must support `net10.0`. Your `.csproj` references are not used. Don't add Harmony. |
+| `NuGetReferences` | no | `<PackageReference Include="Name" Version="1.2.3" />` for each package; they must support `net10.0`. Specify an exact version. Pulsar's source build skips wildcards and ignores `.csproj` references. Don't add Harmony. |
 | `Asset` | no | Files to put on disk: `<Asset Name="AssetFolder" Path="ClientPlugin/Assets/" />` copies a folder from the repository and makes Pulsar call your plugin's `LoadAssets(string folder)`. `Url` downloads a file (give its `Sha256`), `Extract="true"` unpacks an archive, `Placement="Bin"` puts it next to the DLL, `Reference="true"` compiles against a downloaded DLL. |
 | `DependencyIds` | no | `<Id>` of plugins that are enabled together with yours. |
 | `GroupId` | no | Plugins sharing it are mutually exclusive: enabling one disables the others. |
@@ -208,9 +210,9 @@ the repository root as `ClientPluginTemplate.xml`, renamed by `setup.py`.
 | `Hidden` | no | `true` hides the plugin from the list unless it is enabled or searched for. For dependency-only or abandoned plugins. |
 | `AlternateVersions` | no | Extra `<Version>` entries with a `Name` and a `Commit` that players can pick, for test builds. |
 
-## Submit to PluginHub-SE2 {#submit}
+## Submit to Pulsar Hub {#submit}
 
-Plugins are listed on [StarCpt/PluginHub-SE2](https://github.com/StarCpt/PluginHub-SE2).
+Plugins are listed on [CometWorks/se2-pulsar-hub](https://github.com/CometWorks/se2-pulsar-hub).
 
 1. Make your repository public. You can develop in a private one, but the review needs public code.
 2. Commit and push the release, and put its full hash into `Commit`.
@@ -259,8 +261,7 @@ Coding agents such as Claude Code work well on plugins when they have the right 
 
 ## FAQ {#faq}
 
-**Which C# version can I use?** C# 14; Pulsar compiles with it. The template sets `LangVersion` to
-`latestmajor`.
+**Which C# version can I use?** Pulsar 2.5 compiles plugin sources with C# 15. Use syntax that your local SDK also supports.
 
 **Can I use NuGet packages?** Yes, `net10.0` compatible ones, declared in `NuGetReferences`.
 
